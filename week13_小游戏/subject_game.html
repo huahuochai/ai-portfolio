@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<title>成语接龙 · 华文小助手</title>
+<style>
+  /* 【手工修改1：CSS段】背景改为护眼绿，标题改为深绿 */
+  body{font-family:"Microsoft YaHei",sans-serif;text-align:center;background:#e8f5e9;color:#333}
+  h1{color:#2e7d32}
+  #box{font-size:2em;margin:.6em;letter-spacing:.2em}
+  input{padding:.5em;font-size:1em;width:14em}
+  button{padding:.5em 1.2em;font-size:1em;background:#2e7d32;color:#fff;border:none;border-radius:4px;cursor:pointer}
+  #tip{margin-top:1em;height:1.5em;font-weight:bold}
+  #score{color:#666}
+  /* 新增表情框的样式 */
+  #emoji-box { font-size: 3em; height: 60px; margin-top: 10px; }
+  #face { display: none; height: 60px; vertical-align: middle; }
+  #emoji-fallback { display: none; vertical-align: middle; }
+</style>
+</head>
+<body>
+<h1>成语接龙 · 华文小助手</h1>
+<div id="box">愚公移山</div>
+<input id="ans" placeholder="接一个成语（首字 = 上一成语尾字）" onkeydown="if(event.key==='Enter')check()">
+<button onclick="check()">提交</button>
+
+<!-- 【手工修改3：HTML段】增加初始提示语 -->
+<p id="tip">提示：请输入以「山」开头的成语</p>
+<p id="score">得分：0</p>
+
+<!-- 新增：形象与表情展示区 -->
+<div id="emoji-box">
+  <img id="face" src="" alt="表情">
+  <span id="emoji-fallback"></span>
+</div>
+
+<script>
+let last = "山";
+let score = 0;
+let used = ["愚公移山"];
+
+// ====== 情绪标签映射表与降级逻辑 ======
+// 图片路径（如果你有图片，把路径填在这里，比如 "images/happy.png"）
+const emotionMap = {
+  "encourage": "images/happy.png",
+  "correct": "images/sad.png",
+  "explain": "images/think.png"
+};
+
+// 降级用的 Emoji 映射
+const emojiMap = {
+  "encourage": "😄",
+  "correct": "❌",
+  "explain": "💡"
+};
+
+function showEmotion(tag) {
+  const img = document.getElementById("face");
+  const fallback = document.getElementById("emoji-fallback");
+  
+  fallback.style.display = "none";
+  img.style.display = "inline-block";
+  img.src = emotionMap[tag];
+  
+  // 核心：降级路径！图片加载失败时触发
+  img.onerror = function() {
+    img.style.display = "none";
+    fallback.style.display = "inline-block";
+    fallback.innerText = emojiMap[tag];
+    console.log("图片加载失败，已自动降级为 Emoji：" + tag);
+  };
+}
+
+// ====== 游戏核心判定逻辑 ======
+function check(){
+  const w = document.getElementById("ans").value.trim();
+  const tip = document.getElementById("tip");
+  
+  // 第一关：非空
+  if(!w){ 
+    tip.innerText = "请输入一个成语"; 
+    showEmotion("explain"); // 触发讲解情绪
+    return; 
+  }
+  
+  // 第二关：长度
+  if(w.length < 4){ 
+    tip.innerText = "成语一般为 4 个字，请检查"; 
+    showEmotion("explain"); // 触发讲解情绪
+    return; 
+  }
+  
+  // 第三关：去重
+  if(used.indexOf(w) >= 0){
+    tip.innerText = "这个成语已经用过啦，换一个";
+    tip.style.color = "#c62828";
+    showEmotion("explain"); // 触发讲解情绪
+    return;
+  }
+  
+  // 第四关：接龙核心判定
+  if(w[0] === last){
+    score += 10;
+    used.push(w);
+    tip.innerText = "✓ 接对了！";
+    tip.style.color = "#2e7d32";
+    last = w[w.length - 1];
+    document.getElementById("box").innerText = w;
+    document.getElementById("score").innerText = "得分：" + score;
+    document.getElementById("ans").value = ""; // 答对清空
+    showEmotion("encourage"); // 触发鼓励情绪
+  } else {
+    // 【手工修改2：JS段】答错提示优化，并自动清空
+    tip.innerText = "✗ 首字应为「" + last + "」，请重新输入";
+    tip.style.color = "#c62828";
+    document.getElementById("ans").value = ""; // 答错清空
+    showEmotion("correct"); // 触发纠错情绪
+  }
+}
+</script>
+</body>
+</html>
